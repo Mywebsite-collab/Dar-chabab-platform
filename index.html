@@ -7265,15 +7265,15 @@
           </div>
 
           <div style="padding:0.875rem;border-radius:12px;background:#f3efe7;border:1px solid rgba(24,23,21,0.1);" class="stack-sm">
-            <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:0.75rem;row-gap:0.4rem;direction:ltr;">
-              <div style="display:flex;align-items:center;justify-content:flex-start;min-width:0;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;direction:rtl;min-width:0;width:100%;box-sizing:border-box;">
+              <div style="display:flex;align-items:center;justify-content:flex-start;min-width:0;max-width:100%;flex:1 1 100%;">
                 ${
                   (target.kind === "settingsField" && ["hero.eyebrow", "hero.headline", "hero.description"].includes(target.field)) || curX !== 0 || curY !== 0
-                    ? `<button type="button" data-action="ve-reset-pos" data-ve-key="${escapeHtml(veKey)}" class="btn btn-outline" style="padding:0.35rem 0.65rem;font-size:11px;white-space:nowrap;max-width:100%;">${escapeHtml(target.kind === "settingsField" && ["hero.eyebrow", "hero.headline", "hero.description"].includes(target.field) ? (lang === "ar" ? "استعادة الموضع الأصلي للنص" : lang === "fr" ? "Restaurer la position d’origine du texte" : "Restore Original Text Position") : adminText(lang, "إعادة المكان", "Reset Pos"))}</button>`
+                    ? `<button type="button" data-action="ve-reset-pos" data-ve-key="${escapeHtml(veKey)}" class="btn btn-outline" style="padding:0.35rem 0.65rem;font-size:11px;white-space:normal;overflow-wrap:anywhere;text-align:center;max-width:100%;min-width:0;box-sizing:border-box;">${escapeHtml(target.kind === "settingsField" && ["hero.eyebrow", "hero.headline", "hero.description"].includes(target.field) ? (lang === "ar" ? "استعادة الموضع الأصلي للنص" : lang === "fr" ? "Restaurer la position d’origine du texte" : "Restore Original Text Position") : adminText(lang, "إعادة المكان", "Reset Pos"))}</button>`
                     : ""
                 }
               </div>
-              <div style="display:flex;align-items:center;justify-content:flex-end;gap:0.5rem;min-width:0;direction:rtl;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;justify-content:flex-start;gap:0.5rem;min-width:0;max-width:100%;direction:rtl;flex-wrap:wrap;flex:1 1 100%;">
                 <span style="display:inline-flex;align-items:center;gap:0.4rem;font-size:0.75rem;font-weight:600;color:#181715;">
                   ${icon("move", "icon-sm text-gold")}
                   <span>${escapeHtml(lang === "ar" ? "تحريك وتغيير مكان العنصر" : lang === "fr" ? "Déplacer l'élément" : "Reposition Element (X / Y)")}</span>
@@ -7662,8 +7662,8 @@
                       ${icon("x", "icon-svg")}
                     </button>
                   </div>
-                  <div style="padding:1.25rem;overflow-y:auto;flex:1;" id="ve-inspector-body">${renderVeInspectorBody(state.activeVeTarget)}</div>
-                  <div class="bg-elevated flex-between" style="padding:0.75rem 1.25rem;border-top:1px solid rgba(24,23,21,0.1);">
+                  <div style="padding:1rem;overflow-y:auto;overflow-x:hidden;flex:1;min-width:0;min-height:0;box-sizing:border-box;" id="ve-inspector-body">${renderVeInspectorBody(state.activeVeTarget)}</div>
+                  <div class="bg-elevated" style="padding:0.75rem 1rem;border-top:1px solid rgba(24,23,21,0.1);display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;min-width:0;box-sizing:border-box;">
                     <span class="text-muted" style="font-size:11px;">${escapeHtml(lang === "ar" ? "يتم التحديث مباشرة — يمكنك التعديل بثلاث لغات" : lang === "fr" ? "Mise à jour en direct dans les 3 langues" : "Live updates active across AR / FR / EN")}</span>
                     <button type="button" data-action="close-ve-modal" class="btn btn-dark">${icon("check", "icon-sm")}<span>${escapeHtml(lang === "ar" ? "تم — متابعة التعديل" : lang === "fr" ? "Terminé" : "Done")}</span></button>
                   </div>
