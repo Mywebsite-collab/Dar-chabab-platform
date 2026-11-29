@@ -3457,12 +3457,25 @@
 
         Object.assign(state, staged);
         state.storageWarning = false;
-        schedulePlatformAutoPublish();
         applyGlobalTextColors();
         updateSeoHead(state.language, state.activePage, state.settings, state.uiStrings);
         flashAdminSaved();
         renderShell({ preserve3D: true });
-        window.alert(`تم استيراد ${files.length} ملف JSON وتحديث بيانات المنصة بنجاح.`);
+
+        // Publish imported backup immediately and await the server response.
+        // A queued debounce can be missed when mobile browsers suspend the page
+        // after the file picker closes.
+        const publishKey = getPlatformPublishKey();
+        if (publishKey) {
+          try {
+            await sendPlatformData(publishKey);
+            window.alert(`تم استيراد ${files.length} ملف JSON ونشر البيانات المستوردة بنجاح على الموقع.`);
+          } catch (publishError) {
+            window.alert(`تم استيراد البيانات وحفظها محليًا، لكن تعذر نشرها على الموقع: ${publishError instanceof Error ? publishError.message : "خطأ غير معروف"}. أعد المحاولة بعد التحقق من اتصال النشر.`);
+          }
+        } else {
+          window.alert(`تم استيراد ${files.length} ملف JSON وحفظها محليًا. لم تُنشر على الموقع لأن النشر التلقائي غير مفعّل في جلسة المتصفح الحالية.`);
+        }
       } catch (error) {
         window.alert(error instanceof Error ? error.message : "تعذر استيراد ملفات JSON.");
       }
