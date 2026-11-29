@@ -7323,8 +7323,8 @@
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;direction:rtl;min-width:0;width:100%;box-sizing:border-box;">
               <div style="display:flex;align-items:center;justify-content:flex-start;min-width:0;max-width:100%;flex:1 1 100%;">
                 ${
-                  target.kind === "settingsField" && !["hero.headline", "hero.description"].includes(target.field) && (curX !== 0 || curY !== 0)
-                    ? `<button type="button" data-action="ve-reset-pos" data-ve-key="${escapeHtml(veKey)}" class="btn btn-outline" style="padding:0.35rem 0.65rem;font-size:11px;white-space:normal;overflow-wrap:anywhere;text-align:center;max-width:100%;min-width:0;box-sizing:border-box;">${escapeHtml(target.kind === "settingsField" && ["hero.eyebrow", "hero.headline"].includes(target.field) ? (lang === "ar" ? "استعادة الموضع الأصلي للنص" : lang === "fr" ? "Restaurer la position d’origine du texte" : "Restore Original Text Position") : adminText(lang, "إعادة المكان", "Reset Pos"))}</button>`
+                  curX !== 0 || curY !== 0
+                    ? `<button type="button" data-action="ve-reset-pos" data-ve-key="${escapeHtml(veKey)}" class="btn btn-outline" style="padding:0.35rem 0.65rem;font-size:11px;white-space:normal;overflow-wrap:anywhere;text-align:center;max-width:100%;min-width:0;box-sizing:border-box;">${escapeHtml(adminText(lang, "استعادة المكان الأصلي", "Restore Original Position"))}</button>`
                     : ""
                 }
               </div>
