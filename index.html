@@ -8821,7 +8821,7 @@
             const next = structuredClone(state.settings);
             if (!next.elementStyles) next.elementStyles = {};
             const currentStyle = { ...(next.elementStyles[veKey] || {}) };
-            if (action === "ve-reset-original-position") {
+            if (actionEl.getAttribute("data-action") === "ve-reset-original-position") {
               // Remove all saved positional overrides so the original platform CSS controls layout again.
               delete currentStyle.x;
               delete currentStyle.y;
