@@ -1451,9 +1451,9 @@
           en: "Where Youth Ambition Meets Cultural Craft & Digital Discovery"
         },
         description: {
-          ar: "منصة رقمية ومعمارية تستعرض أقطاب التكوين، النوادي العلمية والفنية، عارض المجسمات ثلاثية الأبعاد والفعاليات الثقافية لدار الشباب ماسرى في تجربة ثلاثية اللغات.",
-          fr: "Plateforme éditoriale présentant les ateliers, la visionneuse 3D (.glb) et le calendrier culturel de la Maison de Jeunes de Masra.",
-          en: "An editorial digital showcase presenting the training studios, custom 3D (.glb) viewer, and cultural calendar of Masra Youth House."
+          ar: "منصة رقمية ومعمارية تستعرض أقطاب التكوين، والنوادي العلمية والفنية، وتضم مجسمًا ثلاثي الأبعاد لدار الشباب والمركز الثقافي لدار الشباب ماسرى، ضمن تجربة تفاعلية متكاملة بثلاث لغات.",
+          fr: "Une plateforme numérique et architecturale qui présente les pôles de formation et les clubs scientifiques et artistiques, avec une maquette 3D de la Maison de Jeunes et du centre culturel de Masra, dans une expérience interactive en trois langues.",
+          en: "A digital and architectural platform showcasing training programs and scientific and artistic clubs, featuring a 3D model of the Masra Youth House and Cultural Center in a fully interactive three-language experience."
         },
         heroImage: "./images/hero_masra_pavilion_1794615113578.jpg"
       },
@@ -7269,7 +7269,7 @@
               <div style="display:flex;align-items:center;justify-content:flex-start;min-width:0;max-width:100%;flex:1 1 100%;">
                 ${
                   (target.kind === "settingsField" && ["hero.eyebrow", "hero.headline", "hero.description"].includes(target.field)) || curX !== 0 || curY !== 0
-                    ? `<button type="button" data-action="ve-reset-pos" data-ve-key="${escapeHtml(veKey)}" class="btn btn-outline" style="padding:0.35rem 0.65rem;font-size:11px;white-space:normal;overflow-wrap:anywhere;text-align:center;max-width:100%;min-width:0;box-sizing:border-box;">${escapeHtml(target.kind === "settingsField" && ["hero.eyebrow", "hero.headline", "hero.description"].includes(target.field) ? (lang === "ar" ? "استعادة الموضع الأصلي للنص" : lang === "fr" ? "Restaurer la position d’origine du texte" : "Restore Original Text Position") : adminText(lang, "إعادة المكان", "Reset Pos"))}</button>`
+                    ? `<button type="button" data-action="ve-reset-pos" data-ve-key="${escapeHtml(veKey)}" class="btn btn-outline" style="padding:0.35rem 0.65rem;font-size:11px;white-space:normal;overflow-wrap:anywhere;text-align:center;max-width:100%;min-width:0;box-sizing:border-box;">${escapeHtml(target.kind === "settingsField" && ["hero.eyebrow", "hero.headline", "hero.description"].includes(target.field) ? (target.field === "hero.description" ? (lang === "ar" ? "استعادة موضع النص الأصلي من ملفات المنصة" : lang === "fr" ? "Restaurer la position d’origine depuis les fichiers de la plateforme" : "Restore the original position from platform files") : (lang === "ar" ? "استعادة الموضع الأصلي للنص" : lang === "fr" ? "Restaurer la position d’origine du texte" : "Restore Original Text Position")) : adminText(lang, "إعادة المكان", "Reset Pos"))}</button>`
                     : ""
                 }
               </div>
