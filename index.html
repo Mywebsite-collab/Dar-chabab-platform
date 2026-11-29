@@ -45,7 +45,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=Almarai:wght@400;700;800&family=Changa:wght@400;500;600;700&family=Cairo:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <script type="importmap">
   {
@@ -233,6 +233,10 @@
     .ve-has-color footer,
     .ve-has-color div {
       color: var(--ve-text-color) !important;
+    }
+    .ve-has-font,
+    .ve-has-font * {
+      font-family: var(--ve-font-family) !important;
     }
 
     /* Animations (CSS + IntersectionObserver replacing motion) */
@@ -2751,6 +2755,13 @@
         } else {
           el.classList.remove("ve-has-color");
           el.style.removeProperty("--ve-text-color");
+        }
+        if (st?.fontFamily && VE_FONT_OPTIONS.some((font) => font.value === st.fontFamily)) {
+          el.classList.add("ve-has-font");
+          el.style.setProperty("--ve-font-family", st.fontFamily);
+        } else {
+          el.classList.remove("ve-has-font");
+          el.style.removeProperty("--ve-font-family");
         }
         const position = getVeEffectivePosition(st || {});
         const dx = position.x;
@@ -7149,11 +7160,29 @@
       }
     }
 
+    const VE_FONT_OPTIONS = [
+      { value: "Cairo, sans-serif", ar: "Cairo — كايرو", fr: "Cairo", en: "Cairo" },
+      { value: "Tajawal, sans-serif", ar: "Tajawal — تجوال", fr: "Tajawal", en: "Tajawal" },
+      { value: "IBM Plex Sans Arabic, sans-serif", ar: "IBM Plex Sans Arabic", fr: "IBM Plex Sans Arabic", en: "IBM Plex Sans Arabic" },
+      { value: "Noto Sans Arabic, sans-serif", ar: "Noto Sans Arabic", fr: "Noto Sans Arabic", en: "Noto Sans Arabic" },
+      { value: "Alexandria, sans-serif", ar: "Alexandria — ألكسندريا", fr: "Alexandria", en: "Alexandria" },
+      { value: "Almarai, sans-serif", ar: "Almarai — المراعي", fr: "Almarai", en: "Almarai" },
+      { value: "Readex Pro, sans-serif", ar: "Readex Pro", fr: "Readex Pro", en: "Readex Pro" },
+      { value: "Changa, sans-serif", ar: "Changa — شانجا", fr: "Changa", en: "Changa" },
+      { value: "Inter, sans-serif", ar: "Inter", fr: "Inter", en: "Inter" },
+      { value: "Plus Jakarta Sans, sans-serif", ar: "Plus Jakarta Sans", fr: "Plus Jakarta Sans", en: "Plus Jakarta Sans" },
+      { value: "Poppins, sans-serif", ar: "Poppins", fr: "Poppins", en: "Poppins" },
+      { value: "Montserrat, sans-serif", ar: "Montserrat", fr: "Montserrat", en: "Montserrat" },
+      { value: "Playfair Display, serif", ar: "Playfair Display", fr: "Playfair Display", en: "Playfair Display" },
+      { value: "Cormorant Garamond, serif", ar: "Cormorant Garamond", fr: "Cormorant Garamond", en: "Cormorant Garamond" }
+    ];
+
     function renderVeStyleAndPositionControls(target) {
       const lang = state.language;
       const veKey = getVeTargetKey(target);
       const cur = state.settings.elementStyles?.[veKey] || {};
       const curColor = cur.color || "#181715";
+      const currentFont = cur.fontFamily || "";
       const currentPosition = getVeEffectivePosition(cur);
       const curX = currentPosition.x;
       const curY = currentPosition.y;
@@ -7167,6 +7196,21 @@
 
       return `
         <div class="hairline-t stack-md" style="margin-top:1.25rem;padding-top:1rem;">
+          <div style="padding:0.875rem;border-radius:12px;background:#f3efe7;border:1px solid rgba(24,23,21,0.1);" class="stack-sm">
+            <div class="flex-between" style="gap:0.5rem;flex-wrap:wrap;">
+              <span style="display:inline-flex;align-items:center;gap:0.4rem;font-size:0.75rem;font-weight:600;color:#181715;">
+                ${icon("type", "icon-sm text-gold")}
+                <span>${escapeHtml(lang === "ar" ? "نوع الخط" : lang === "fr" ? "Police du texte" : "Text Font")}</span>
+              </span>
+              ${currentFont ? `<button type="button" data-action="ve-reset-font" data-ve-key="${escapeHtml(veKey)}" class="btn btn-outline" style="padding:0.2rem 0.55rem;font-size:11px;">${escapeHtml(lang === "ar" ? "استعادة الخط الأصلي" : lang === "fr" ? "Police par défaut" : "Reset Font")}</button>` : ""}
+            </div>
+            <select data-ve-font-select="${escapeHtml(veKey)}" class="input-field" style="width:100%;font-size:13px;">
+              <option value="" ${!currentFont ? "selected" : ""}>${escapeHtml(lang === "ar" ? "الخط الافتراضي للموقع" : lang === "fr" ? "Police par défaut du site" : "Website default font")}</option>
+              ${VE_FONT_OPTIONS.map((font) => `<option value="${escapeHtml(font.value)}" ${currentFont === font.value ? "selected" : ""}>${escapeHtml(font[lang] || font.en)}</option>`).join("")}
+            </select>
+            <div style="padding:0.55rem 0.7rem;border-radius:8px;background:#fff;border:1px solid rgba(24,23,21,0.08);font-family:${escapeHtml(currentFont || "Cairo, sans-serif")};font-size:15px;" dir="${lang === "en" ? "ltr" : "rtl"}">${escapeHtml(lang === "ar" ? "دار الشباب ماسرى — فضاء للإبداع والتعلّم" : lang === "fr" ? "Maison de Jeunes de Masra — Culture et créativité" : "Maison de Jeunes de Masra — Culture and creativity")}</div>
+          </div>
+
           <div style="padding:0.875rem;border-radius:12px;background:#f3efe7;border:1px solid rgba(24,23,21,0.1);" class="stack-sm">
             <div class="flex-between">
               <span style="display:inline-flex;align-items:center;gap:0.4rem;font-size:0.75rem;font-weight:600;color:#181715;">
@@ -8644,6 +8688,20 @@
           }
           break;
         }
+        case "ve-reset-font": {
+          const veKey = actionEl.getAttribute("data-ve-key");
+          if (veKey && state.settings.elementStyles?.[veKey]) {
+            const next = structuredClone(state.settings);
+            delete next.elementStyles[veKey].fontFamily;
+            const style = next.elementStyles[veKey];
+            if (!style.color && !hasAnyVePosition(style)) delete next.elementStyles[veKey];
+            updateSettings(next);
+            refreshBackgroundShellOnly();
+            const body = document.getElementById("ve-inspector-body");
+            if (body && state.activeVeTarget) body.innerHTML = renderVeInspectorBody(state.activeVeTarget);
+          }
+          break;
+        }
         case "ve-reset-color": {
           const veKey = actionEl.getAttribute("data-ve-key");
           if (veKey) {
@@ -8651,7 +8709,7 @@
             if (next.elementStyles?.[veKey]) {
               delete next.elementStyles[veKey].color;
               const s = next.elementStyles[veKey];
-              if (!hasAnyVePosition(s)) delete next.elementStyles[veKey];
+              if (!s.fontFamily && !hasAnyVePosition(s)) delete next.elementStyles[veKey];
               updateSettings(next);
               refreshBackgroundShellOnly();
               const body = document.getElementById("ve-inspector-body");
@@ -8685,7 +8743,7 @@
             const next = structuredClone(state.settings);
             if (!next.elementStyles) next.elementStyles = {};
             next.elementStyles[veKey] = clearVeResponsivePosition(next.elementStyles[veKey] || {});
-            if (!next.elementStyles[veKey].color && !hasAnyVePosition(next.elementStyles[veKey])) delete next.elementStyles[veKey];
+            if (!next.elementStyles[veKey].color && !next.elementStyles[veKey].fontFamily && !hasAnyVePosition(next.elementStyles[veKey])) delete next.elementStyles[veKey];
             updateSettings(next);
             refreshBackgroundShellOnly();
             const body = document.getElementById("ve-inspector-body");
@@ -8882,6 +8940,23 @@
 
     document.addEventListener("change", async (e) => {
       const target = e.target;
+      if (target instanceof HTMLSelectElement && target.hasAttribute("data-ve-font-select")) {
+        const veKey = target.getAttribute("data-ve-font-select");
+        if (veKey) {
+          const next = structuredClone(state.settings);
+          if (!next.elementStyles) next.elementStyles = {};
+          const style = { ...(next.elementStyles[veKey] || {}) };
+          if (target.value && VE_FONT_OPTIONS.some((font) => font.value === target.value)) style.fontFamily = target.value;
+          else delete style.fontFamily;
+          if (!style.color && !hasAnyVePosition(style) && !style.fontFamily) delete next.elementStyles[veKey];
+          else next.elementStyles[veKey] = style;
+          updateSettings(next);
+          refreshBackgroundShellOnly();
+          const body = document.getElementById("ve-inspector-body");
+          if (body && state.activeVeTarget) body.innerHTML = renderVeInspectorBody(state.activeVeTarget);
+        }
+        return;
+      }
       if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement)) return;
 
       // Mobile color pickers may commit a selection through "change" without
