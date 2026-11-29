@@ -7268,8 +7268,8 @@
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;direction:rtl;min-width:0;width:100%;box-sizing:border-box;">
               <div style="display:flex;align-items:center;justify-content:flex-start;min-width:0;max-width:100%;flex:1 1 100%;">
                 ${
-                  (target.kind === "settingsField" && ["hero.eyebrow", "hero.headline", "hero.description"].includes(target.field)) || curX !== 0 || curY !== 0
-                    ? `<button type="button" data-action="ve-reset-pos" data-ve-key="${escapeHtml(veKey)}" class="btn btn-outline" style="padding:0.35rem 0.65rem;font-size:11px;white-space:normal;overflow-wrap:anywhere;text-align:center;max-width:100%;min-width:0;box-sizing:border-box;">${escapeHtml(target.kind === "settingsField" && ["hero.eyebrow", "hero.headline", "hero.description"].includes(target.field) ? (target.field === "hero.description" ? (lang === "ar" ? "استعادة موضع النص الأصلي من ملفات المنصة" : lang === "fr" ? "Restaurer la position d’origine depuis les fichiers de la plateforme" : "Restore the original position from platform files") : (lang === "ar" ? "استعادة الموضع الأصلي للنص" : lang === "fr" ? "Restaurer la position d’origine du texte" : "Restore Original Text Position")) : adminText(lang, "إعادة المكان", "Reset Pos"))}</button>`
+                  (target.kind === "settingsField" && ["hero.eyebrow", "hero.headline"].includes(target.field)) || ((target.kind !== "settingsField" || target.field !== "hero.description") && (curX !== 0 || curY !== 0))
+                    ? `<button type="button" data-action="ve-reset-pos" data-ve-key="${escapeHtml(veKey)}" class="btn btn-outline" style="padding:0.35rem 0.65rem;font-size:11px;white-space:normal;overflow-wrap:anywhere;text-align:center;max-width:100%;min-width:0;box-sizing:border-box;">${escapeHtml(target.kind === "settingsField" && ["hero.eyebrow", "hero.headline"].includes(target.field) ? (lang === "ar" ? "استعادة الموضع الأصلي للنص" : lang === "fr" ? "Restaurer la position d’origine du texte" : "Restore Original Text Position") : adminText(lang, "إعادة المكان", "Reset Pos"))}</button>`
                     : ""
                 }
               </div>
@@ -7356,7 +7356,18 @@
           case "institution.subtitle": coreHtml = renderLocalizedFieldGrid(adminText(lang, "الوصف المختصر", "Institution Subtitle"), s.institution.subtitle, { multiline: true, bindPrefix: "settings.institution.subtitle" }); break;
           case "hero.eyebrow": coreHtml = renderLocalizedFieldGrid("Hero Eyebrow", s.hero.eyebrow, { bindPrefix: "settings.hero.eyebrow" }); break;
           case "hero.headline": coreHtml = renderLocalizedFieldGrid(adminText(lang, "العنوان الرئيسي", "Hero Headline"), s.hero.headline, { multiline: true, rows: 2, bindPrefix: "settings.hero.headline" }); break;
-          case "hero.description": coreHtml = renderLocalizedFieldGrid(adminText(lang, "النص الافتتاحي", "Hero Description"), s.hero.description, { multiline: true, rows: 3, bindPrefix: "settings.hero.description" }); break;
+          case "hero.description": coreHtml = `
+            <div class="stack-md">
+              ${renderLocalizedFieldGrid(adminText(lang, "النص الافتتاحي", "Hero Description"), s.hero.description, { multiline: true, rows: 3, bindPrefix: "settings.hero.description" })}
+              <div style="padding:0.75rem;border:1px solid rgba(24,23,21,0.1);border-radius:10px;background:#f3efe7;">
+                <button type="button" data-action="ve-reset-original-position" data-ve-key="${escapeHtml(getVeTargetKey(target))}" class="btn btn-outline" style="width:100%;white-space:normal;overflow-wrap:anywhere;">
+                  ${icon("rotate-ccw", "icon-sm")}
+                  <span>${escapeHtml(lang === "ar" ? "استعادة موضع النص الأصلي من ملفات المنصة" : lang === "fr" ? "Restaurer la position d’origine depuis les fichiers de la plateforme" : "Restore original position from platform files")}</span>
+                </button>
+                <p class="text-subtle" style="font-size:11px;margin:0.5rem 0 0;">${escapeHtml(lang === "ar" ? "يعيد النص إلى موضعه الافتراضي كما تحدده ملفات المنصة، دون التأثير على الخط أو اللون أو بقية الأجهزة واللغات." : lang === "fr" ? "Restaure la position définie par les fichiers d’origine, sans modifier la police, la couleur ni les autres appareils et langues." : "Restores the position defined by the original platform files without changing font, color, or other devices and languages.")}</p>
+              </div>
+            </div>
+          `; break;
           case "hero.heroImage": coreHtml = renderAdminImageControl({ language: lang, label: adminText(lang, "صورة الواجهة الرئيسية", "Main Hero Banner Image"), value: s.hero.heroImage, bindKey: "settings.hero.heroImage" }); break;
           case "contact.address": coreHtml = renderLocalizedFieldGrid(adminText(lang, "العنوان", "Address"), s.contact.address, { bindPrefix: "settings.contact.address" }); break;
           case "contact.hours": coreHtml = renderLocalizedFieldGrid(adminText(lang, "أوقات العمل", "Opening Hours"), s.contact.hours, { bindPrefix: "settings.contact.hours" }); break;
@@ -8803,12 +8814,23 @@
           }
           break;
         }
+        case "ve-reset-original-position":
         case "ve-reset-pos": {
           const veKey = actionEl.getAttribute("data-ve-key");
           if (veKey) {
             const next = structuredClone(state.settings);
             if (!next.elementStyles) next.elementStyles = {};
-            next.elementStyles[veKey] = clearVeResponsivePosition(next.elementStyles[veKey] || {});
+            const currentStyle = { ...(next.elementStyles[veKey] || {}) };
+            if (action === "ve-reset-original-position") {
+              // Remove all saved positional overrides so the original platform CSS controls layout again.
+              delete currentStyle.x;
+              delete currentStyle.y;
+              delete currentStyle.responsive;
+              delete currentStyle.responsiveByLanguage;
+              next.elementStyles[veKey] = currentStyle;
+            } else {
+              next.elementStyles[veKey] = clearVeResponsivePosition(currentStyle);
+            }
             if (!next.elementStyles[veKey].color && !next.elementStyles[veKey].fontFamily && !hasAnyVePosition(next.elementStyles[veKey])) delete next.elementStyles[veKey];
             updateSettings(next);
             refreshBackgroundShellOnly();
