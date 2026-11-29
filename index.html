@@ -2689,6 +2689,11 @@
       rootStyle.setProperty("--color-ink-subtle", tc.subtle || "#8b857c");
       rootStyle.setProperty("--color-gold", tc.gold || "#b08d57");
       rootStyle.setProperty("--color-on-dark", tc.onDark || "#fbf9f5");
+      const globalFont = state?.settings?.globalFontFamily || "";
+      const selectedGlobalFont = VE_FONT_OPTIONS.some((font) => font.value === globalFont) ? globalFont : "";
+      rootStyle.setProperty("--font-body", selectedGlobalFont || '"Plus Jakarta Sans", "Cairo", system-ui, sans-serif');
+      rootStyle.setProperty("--font-arabic", selectedGlobalFont || '"Cairo", "Plus Jakarta Sans", system-ui, sans-serif');
+      rootStyle.setProperty("--font-display", selectedGlobalFont || '"Cormorant Garamond", "Cairo", Georgia, serif');
     }
 
     function getVeBreakpoint() {
@@ -6278,6 +6283,17 @@
                   }
                 </div>
               </div>
+              <div class="stack-sm" style="margin-bottom:0.9rem;padding:0.75rem;border-radius:10px;background:#f3efe7;border:1px solid rgba(24,23,21,0.1);">
+                <label class="stack-xs" style="font-size:0.75rem;font-weight:600;color:#181715;">
+                  <span>${escapeHtml(lang === "ar" ? "خط الموقع بالكامل" : lang === "fr" ? "Police de tout le site" : "Entire Website Font")}</span>
+                  <select id="global-site-font" class="input-field" style="width:100%;">
+                    <option value="" ${!s.globalFontFamily ? "selected" : ""}>${escapeHtml(lang === "ar" ? "الخط الافتراضي للموقع" : lang === "fr" ? "Police par défaut du site" : "Website default")}</option>
+                    ${VE_FONT_OPTIONS.map((font) => `<option value="${escapeHtml(font.value)}" ${s.globalFontFamily === font.value ? "selected" : ""}>${escapeHtml(font[lang] || font.en)}</option>`).join("")}
+                  </select>
+                </label>
+                <div style="padding:0.5rem 0.65rem;border-radius:8px;background:#fff;font-family:${escapeHtml(s.globalFontFamily || '"Cairo", sans-serif')};font-size:14px;" dir="${lang === "en" ? "ltr" : "rtl"}">${escapeHtml(lang === "ar" ? "معاينة الخط — دار الشباب ماسرى" : lang === "fr" ? "Aperçu de la police — Maison de Jeunes de Masra" : "Font preview — Maison de Jeunes de Masra")}</div>
+                <p class="text-subtle" style="font-size:11px;margin:0;">${escapeHtml(lang === "ar" ? "يُطبّق الخط المختار على العناوين والنصوص وعناصر الموقع بالكامل، ويمكنك تغييره في أي وقت." : lang === "fr" ? "La police choisie sapplique à tous les titres et textes du site." : "The selected font applies across all site headings, text and elements.")}</p>
+              </div>
               <div class="grid-3" style="gap:0.75rem;">
                 ${[
                   { key: "ink", label: { ar: "لون النص الرئيسي", fr: "Texte principal", en: "Primary Ink" }, val: tc.ink || "#181715" },
@@ -8940,6 +8956,14 @@
 
     document.addEventListener("change", async (e) => {
       const target = e.target;
+      if (target instanceof HTMLSelectElement && target.id === "global-site-font") {
+        const next = structuredClone(state.settings);
+        const selected = target.value;
+        next.globalFontFamily = selected && VE_FONT_OPTIONS.some((font) => font.value === selected) ? selected : "";
+        updateSettings(next);
+        applyElementStyles();
+        return;
+      }
       if (target instanceof HTMLSelectElement && target.hasAttribute("data-ve-font-select")) {
         const veKey = target.getAttribute("data-ve-font-select");
         if (veKey) {
