@@ -2682,6 +2682,29 @@
       return ` data-ve-target="${escapeHtml(JSON.stringify(payload))}" data-ve-key="${escapeHtml(key)}"`;
     }
 
+    function renderHeroFactoryResetButton(field, language = state.language) {
+      if (!["hero.headline", "hero.description"].includes(field)) return "";
+      const labels = {
+        ar: "استعادة ضبط المصنع",
+        fr: "Rétablir les paramètres d’origine",
+        en: "Restore factory defaults"
+      };
+      const notes = {
+        ar: "يعيد النص وتنسيق العنصر وموضعه إلى القيم الأصلية المحفوظة في ملفات المنصة، للغات والأجهزة كافة.",
+        fr: "Restaure le texte, le style et la position d’origine définis dans les fichiers de la plateforme, pour toutes les langues et tous les appareils.",
+        en: "Restores the original text, styling, and position from the platform files for every language and device."
+      };
+      return `
+        <div style="padding:0.75rem;border:1px solid rgba(176,141,87,0.28);border-radius:10px;background:#f3efe7;">
+          <button type="button" data-action="hero-factory-reset" data-hero-field="${escapeHtml(field)}" class="btn btn-outline" style="width:100%;white-space:normal;overflow-wrap:anywhere;">
+            ${icon("rotate-ccw", "icon-sm")}
+            <span>${escapeHtml(labels[language] || labels.en)}</span>
+          </button>
+          <p class="text-subtle" style="font-size:11px;margin:0.5rem 0 0;">${escapeHtml(notes[language] || notes.en)}</p>
+        </div>
+      `;
+    }
+
     function applyGlobalTextColors() {
       const tc = state?.settings?.textColors || DEFAULT_SETTINGS.textColors;
       const rootStyle = document.documentElement.style;
@@ -6372,7 +6395,9 @@
             <div class="hairline-t stack-md">
               ${renderLocalizedFieldGrid(adminText(lang, "السطر التمهيدي (Hero Eyebrow)", "Hero Eyebrow"), s.hero.eyebrow, { bindPrefix: "settings.hero.eyebrow" })}
               ${renderLocalizedFieldGrid(adminText(lang, "العنوان الرئيسي (Hero Headline)", "Hero Headline"), s.hero.headline, { bindPrefix: "settings.hero.headline" })}
+              ${renderHeroFactoryResetButton("hero.headline", lang)}
               ${renderLocalizedFieldGrid(adminText(lang, "النص الافتتاحي (Hero Description)", "Hero Description"), s.hero.description, { multiline: true, bindPrefix: "settings.hero.description" })}
+              ${renderHeroFactoryResetButton("hero.description", lang)}
               ${renderAdminImageControl({
                 language: lang,
                 label: lang === "ar" ? "صورة الواجهة الرئيسية (Hero Background)" : lang === "fr" ? "Image d'accueil principale (Hero)" : "Main Hero Banner Image",
@@ -7268,7 +7293,7 @@
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;direction:rtl;min-width:0;width:100%;box-sizing:border-box;">
               <div style="display:flex;align-items:center;justify-content:flex-start;min-width:0;max-width:100%;flex:1 1 100%;">
                 ${
-                  (target.kind === "settingsField" && ["hero.eyebrow", "hero.headline"].includes(target.field)) || ((target.kind !== "settingsField" || target.field !== "hero.description") && (curX !== 0 || curY !== 0))
+                  target.kind === "settingsField" && !["hero.headline", "hero.description"].includes(target.field) && (curX !== 0 || curY !== 0)
                     ? `<button type="button" data-action="ve-reset-pos" data-ve-key="${escapeHtml(veKey)}" class="btn btn-outline" style="padding:0.35rem 0.65rem;font-size:11px;white-space:normal;overflow-wrap:anywhere;text-align:center;max-width:100%;min-width:0;box-sizing:border-box;">${escapeHtml(target.kind === "settingsField" && ["hero.eyebrow", "hero.headline"].includes(target.field) ? (lang === "ar" ? "استعادة الموضع الأصلي للنص" : lang === "fr" ? "Restaurer la position d’origine du texte" : "Restore Original Text Position") : adminText(lang, "إعادة المكان", "Reset Pos"))}</button>`
                     : ""
                 }
@@ -7355,17 +7380,16 @@
           case "institution.name": coreHtml = renderLocalizedFieldGrid(adminText(lang, "اسم المؤسسة", "Institution Name"), s.institution.name, { bindPrefix: "settings.institution.name" }); break;
           case "institution.subtitle": coreHtml = renderLocalizedFieldGrid(adminText(lang, "الوصف المختصر", "Institution Subtitle"), s.institution.subtitle, { multiline: true, bindPrefix: "settings.institution.subtitle" }); break;
           case "hero.eyebrow": coreHtml = renderLocalizedFieldGrid("Hero Eyebrow", s.hero.eyebrow, { bindPrefix: "settings.hero.eyebrow" }); break;
-          case "hero.headline": coreHtml = renderLocalizedFieldGrid(adminText(lang, "العنوان الرئيسي", "Hero Headline"), s.hero.headline, { multiline: true, rows: 2, bindPrefix: "settings.hero.headline" }); break;
+          case "hero.headline": coreHtml = `
+            <div class="stack-md">
+              ${renderLocalizedFieldGrid(adminText(lang, "العنوان الرئيسي", "Hero Headline"), s.hero.headline, { multiline: true, rows: 2, bindPrefix: "settings.hero.headline" })}
+              ${renderHeroFactoryResetButton("hero.headline", lang)}
+            </div>
+          `; break;
           case "hero.description": coreHtml = `
             <div class="stack-md">
               ${renderLocalizedFieldGrid(adminText(lang, "النص الافتتاحي", "Hero Description"), s.hero.description, { multiline: true, rows: 3, bindPrefix: "settings.hero.description" })}
-              <div style="padding:0.75rem;border:1px solid rgba(24,23,21,0.1);border-radius:10px;background:#f3efe7;">
-                <button type="button" data-action="ve-reset-original-position" data-ve-key="${escapeHtml(getVeTargetKey(target))}" class="btn btn-outline" style="width:100%;white-space:normal;overflow-wrap:anywhere;">
-                  ${icon("rotate-ccw", "icon-sm")}
-                  <span>${escapeHtml(lang === "ar" ? "استعادة موضع النص الأصلي من ملفات المنصة" : lang === "fr" ? "Restaurer la position d’origine depuis les fichiers de la plateforme" : "Restore original position from platform files")}</span>
-                </button>
-                <p class="text-subtle" style="font-size:11px;margin:0.5rem 0 0;">${escapeHtml(lang === "ar" ? "يعيد النص إلى موضعه الافتراضي كما تحدده ملفات المنصة، دون التأثير على الخط أو اللون أو بقية الأجهزة واللغات." : lang === "fr" ? "Restaure la position définie par les fichiers d’origine, sans modifier la police, la couleur ni les autres appareils et langues." : "Restores the position defined by the original platform files without changing font, color, or other devices and languages.")}</p>
-              </div>
+              ${renderHeroFactoryResetButton("hero.description", lang)}
             </div>
           `; break;
           case "hero.heroImage": coreHtml = renderAdminImageControl({ language: lang, label: adminText(lang, "صورة الواجهة الرئيسية", "Main Hero Banner Image"), value: s.hero.heroImage, bindKey: "settings.hero.heroImage" }); break;
@@ -8812,6 +8836,19 @@
             const body = document.getElementById("ve-inspector-body");
             if (body && state.activeVeTarget) body.innerHTML = renderVeInspectorBody(state.activeVeTarget);
           }
+          break;
+        }
+        case "hero-factory-reset": {
+          const field = actionEl.getAttribute("data-hero-field");
+          if (!["hero.headline", "hero.description"].includes(field)) break;
+          const next = structuredClone(state.settings);
+          next.hero[field] = structuredClone(DEFAULT_SETTINGS.hero[field]);
+          if (!next.elementStyles) next.elementStyles = {};
+          // Factory reset clears every custom style/position override for this one element only.
+          delete next.elementStyles[`settingsField:${field}`];
+          updateSettings(next);
+          refreshBackgroundShellOnly();
+          if (state.visualEditMode && state.activePage !== "admin") renderVisualOverlay();
           break;
         }
         case "ve-reset-original-position":
