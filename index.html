@@ -3420,7 +3420,7 @@
       const staged = {};
       const seen = new Set();
       try {
-        const normalizedNames = files.map((file) => file.name.toLowerCase().replace(/\\s*\\(\\d+\\)(?=\\.json$)/, ""));
+        const normalizedNames = files.map((file) => file.name.toLowerCase().replace(/\s*\(\d+\)(?=\.json$)/, ""));
         if (normalizedNames.includes("platform-backup.json") && normalizedNames.length > 1) {
           throw new Error("استورد platform-backup.json وحده، أو اختر ملفات JSON المنفردة فقط. لا تخلط النسخة الاحتياطية مع الملفات المنفردة في عملية واحدة.");
         }
