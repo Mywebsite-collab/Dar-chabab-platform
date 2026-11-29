@@ -121,7 +121,7 @@
 
     .font-display { font-family: var(--font-display); }
     html[dir="rtl"] .font-display {
-      font-family: "Cairo", "Cormorant Garamond", serif;
+      font-family: var(--font-display);
       font-weight: 700;
     }
     .font-mono-tabular {
@@ -4866,36 +4866,40 @@
       },1000);
     }
     let platformLastPublishedAt = "";
-    async function loadPublishedPlatformData() {
+    async function loadPublishedPlatformData(knownResult = null) {
       try {
-        const response=await fetch(PLATFORM_SYNC_API+"/data",{cache:"no-store"});
-        if(!response.ok)return false;
-        const result=await response.json(), data=result?.data;
-        if(!data || typeof data!=="object")return false;
-        if (result.updatedAt) platformLastPublishedAt = result.updatedAt;
-        const next={};
-        if(data.settings && typeof data.settings==="object" && !Array.isArray(data.settings)) next.settings=deepMergeDefaults(DEFAULT_SETTINGS,data.settings);
-        if(data.about && typeof data.about==="object" && !Array.isArray(data.about)) next.about=deepMergeDefaults(DEFAULT_ABOUT,data.about);
-        for(const key of ["activities","events","news","gallery"]) {
+        let result = knownResult;
+        if (!result) {
+          const response = await fetch(PLATFORM_SYNC_API + "/data", { cache: "no-store" });
+          if (!response.ok) return false;
+          result = await response.json();
+        }
+        const data = result?.data;
+        if (!data || typeof data !== "object") return false;
+        const next = {};
+        if (data.settings && typeof data.settings === "object" && !Array.isArray(data.settings)) next.settings = deepMergeDefaults(DEFAULT_SETTINGS, data.settings);
+        if (data.about && typeof data.about === "object" && !Array.isArray(data.about)) next.about = deepMergeDefaults(DEFAULT_ABOUT, data.about);
+        for (const key of ["activities", "events", "news", "gallery"]) {
           if (Array.isArray(data[key])) next[key] = validatePlatformCollection(data[key], key, `البيانات المشتركة: ${key}`);
         }
-        if(data.uiStrings && typeof data.uiStrings==="object" && !Array.isArray(data.uiStrings)) next.uiStrings=deepMergeDefaults(DEFAULT_UI_STRINGS,data.uiStrings);
-        if(!Object.keys(next).length)return false;
+        if (data.uiStrings && typeof data.uiStrings === "object" && !Array.isArray(data.uiStrings)) next.uiStrings = deepMergeDefaults(DEFAULT_UI_STRINGS, data.uiStrings);
+        if (!Object.keys(next).length) return false;
         const previousModelConfig = JSON.stringify(state.settings?.model3d || null);
-        Object.assign(state,next);
+        Object.assign(state, next);
         const modelConfigChanged = JSON.stringify(state.settings?.model3d || null) !== previousModelConfig;
-        const storageKeys={settings:"mjm_settings",about:"mjm_about",activities:"mjm_activities",events:"mjm_events",news:"mjm_news",gallery:"mjm_gallery",uiStrings:"mjm_ui_strings"};
-        for(const [key,value] of Object.entries(next)){try{localStorage.setItem(storageKeys[key],JSON.stringify(value));}catch{}}
-        updateSeoHead(state.language,state.activePage,state.settings,state.uiStrings);
+        const storageKeys = { settings: "mjm_settings", about: "mjm_about", activities: "mjm_activities", events: "mjm_events", news: "mjm_news", gallery: "mjm_gallery", uiStrings: "mjm_ui_strings" };
+        for (const [key, value] of Object.entries(next)) { try { localStorage.setItem(storageKeys[key], JSON.stringify(value)); } catch {} }
+        updateSeoHead(state.language, state.activePage, state.settings, state.uiStrings);
         applyGlobalTextColors();
-        renderShell({preserve3D:true});
-        // The canvas is intentionally preserved during shared-data refreshes.
-        // Reload the GLB explicitly when the published model settings change,
-        // otherwise the preserved viewer keeps displaying its previous source.
+        renderShell({ preserve3D: true });
+        // Preserve the viewer canvas, but reload its model if the published model settings changed.
         if (modelConfigChanged && state.activePage === "home" && model3dRuntime.loadCurrentModel) {
           model3dRuntime.applyVisualSettings?.();
           void model3dRuntime.loadCurrentModel();
         }
+        // Advance the sync marker only after validation and application succeed.
+        // If data is malformed or rendering fails, the next poll will retry it.
+        if (result.updatedAt) platformLastPublishedAt = result.updatedAt;
         return true;
       } catch { return false; }
     }
@@ -4907,7 +4911,9 @@
         if (!response.ok) return false;
         const result = await response.json();
         if (!result?.updatedAt || result.updatedAt === platformLastPublishedAt) return false;
-        return await loadPublishedPlatformData();
+        // Apply this exact snapshot instead of issuing a second request that could
+        // return a different KV version during an update.
+        return await loadPublishedPlatformData(result);
       } catch { return false; }
     }
 
@@ -8722,12 +8728,9 @@
             break;
           }
           const next = structuredClone(state.settings);
+          // Change only the site-wide default. Explicit per-element fonts
+          // remain intact and continue to override this value.
           next.globalFontFamily = selectedFont;
-          if (next.elementStyles) {
-            Object.keys(next.elementStyles).forEach((key) => {
-              next.elementStyles[key] = { ...next.elementStyles[key], fontFamily: selectedFont };
-            });
-          }
           updateSettings(next);
           applyElementStyles();
           const label = actionEl.querySelector("span:last-child");
