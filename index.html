@@ -693,14 +693,44 @@
       color: #fbf9f5;
     }
 
-    /* Hide the settings dock on phones, but keep the touch/scroll switch accessible. */
+    /* Keep 3D camera controls available on phones without blocking page scrolling. */
     @media (max-width: 767px) {
       .model3d-dock-wrap {
-        display: none !important;
+        display: block !important;
+        position: absolute;
+        z-index: 20;
+        left: 50%;
+        right: auto;
+        bottom: max(0.5rem, env(safe-area-inset-bottom));
+        width: calc(100% - 1rem);
+        max-width: 560px;
+        transform: translateX(-50%);
+      }
+      .model3d-dock-wrap.is-collapsed {
+        transform: translate(-50%, calc(100% - 36px));
+      }
+      .model3d-dock {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.35rem;
+        padding: 0.55rem;
+        border-radius: 10px;
+        background: rgba(17, 17, 16, 0.96);
+        box-shadow: 0 6px 22px rgba(0,0,0,0.3);
+      }
+      .model3d-dock .btn {
+        min-height: 38px;
+        min-width: 38px;
+        padding: 0.4rem 0.55rem !important;
+        font-size: 0.7rem !important;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
       }
       .model3d-top-overlay {
         top: 0.5rem;
         inset-inline: 0.5rem;
+        z-index: 10;
       }
       .model3d-title-card {
         max-width: min(22rem, 100%);
