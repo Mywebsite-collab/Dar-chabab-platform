@@ -4085,7 +4085,8 @@
         onStateSync();
       };
 
-      let tapCandidate = null;
+      // Touch interaction is opt-in: the model stays locked until the user
+      // explicitly enables touch control with the overlay button.
       const onPointerDownCapture = (e) => {
         if (e.pointerType !== "touch") return;
         if (!model3dRuntime.hasTouch) {
@@ -4093,24 +4094,12 @@
           onStateSync();
         }
         if (!model3dRuntime.touchOrbitActive) {
+          // Let the browser handle vertical page scrolling; never pass this
+          // touch sequence to OrbitControls while the model is locked.
           e.stopImmediatePropagation();
-          tapCandidate = { x: e.clientX, y: e.clientY, time: performance.now(), id: e.pointerId };
         }
       };
-      const onPointerUpCapture = (e) => {
-        if (!tapCandidate || e.pointerId !== tapCandidate.id) return;
-        const dx = Math.abs(e.clientX - tapCandidate.x);
-        const dy = Math.abs(e.clientY - tapCandidate.y);
-        const elapsed = performance.now() - tapCandidate.time;
-        tapCandidate = null;
-        if (dx < 10 && dy < 10 && elapsed < 260) {
-          model3dRuntime.setTouchOrbit(true);
-        }
-      };
-      const onPointerCancelCapture = () => { tapCandidate = null; };
       renderer.domElement.addEventListener("pointerdown", onPointerDownCapture, { capture: true });
-      renderer.domElement.addEventListener("pointerup", onPointerUpCapture, { capture: true });
-      renderer.domElement.addEventListener("pointercancel", onPointerCancelCapture, { capture: true });
 
       const ambientLight = new THREE.AmbientLight(0xffffff, 0.55);
       scene.add(ambientLight);
@@ -4521,8 +4510,6 @@
         pauseLoop();
         window.removeEventListener("resize", handleResize);
         renderer.domElement.removeEventListener("pointerdown", onPointerDownCapture, { capture: true });
-        renderer.domElement.removeEventListener("pointerup", onPointerUpCapture, { capture: true });
-        renderer.domElement.removeEventListener("pointercancel", onPointerCancelCapture, { capture: true });
         renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
         renderer.domElement.removeEventListener("webglcontextrestored", onContextRestored);
         controls.dispose();
