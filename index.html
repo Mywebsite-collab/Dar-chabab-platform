@@ -3305,6 +3305,15 @@
     }
 
     function exportAllPlatformJson(bundle) {
+      const backup = {
+        format: "mjm-platform-backup",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: bundle
+      };
+      // Start the complete backup synchronously inside the user's click.
+      // Mobile browsers may block or defer a batch of automatic downloads.
+      downloadJsonFile("platform-backup.json", backup);
       const exportsList = [
         ["settings.json", bundle.settings],
         ["about.json", bundle.about],
@@ -3312,16 +3321,10 @@
         ["events.json", bundle.events],
         ["news.json", bundle.news],
         ["gallery.json", bundle.gallery],
-        ["ui-strings.json", bundle.uiStrings],
-        ["platform-backup.json", {
-          format: "mjm-platform-backup",
-          version: 1,
-          exportedAt: new Date().toISOString(),
-          data: bundle
-        }]
+        ["ui-strings.json", bundle.uiStrings]
       ];
       exportsList.forEach(([filename, payload], index) => {
-        window.setTimeout(() => downloadJsonFile(filename, payload), index * 180);
+        window.setTimeout(() => downloadJsonFile(filename, payload), (index + 1) * 500);
       });
     }
 
@@ -3417,6 +3420,10 @@
       const staged = {};
       const seen = new Set();
       try {
+        const normalizedNames = files.map((file) => file.name.toLowerCase().replace(/\\s*\\(\\d+\\)(?=\\.json$)/, ""));
+        if (normalizedNames.includes("platform-backup.json") && normalizedNames.length > 1) {
+          throw new Error("استورد platform-backup.json وحده، أو اختر ملفات JSON المنفردة فقط. لا تخلط النسخة الاحتياطية مع الملفات المنفردة في عملية واحدة.");
+        }
         for (const file of files) {
           const normalizedName = file.name.toLowerCase().replace(/\s*\(\d+\)(?=\.json$)/, "");
           if (seen.has(normalizedName)) throw new Error(`تم اختيار الملف نفسه أكثر من مرة: ${file.name}`);
