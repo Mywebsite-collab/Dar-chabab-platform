@@ -6318,12 +6318,12 @@
 
             <!-- Home Page Sections Order -->
             <div class="hairline-t stack-sm" style="padding:1rem;border-radius:12px;background:#fbf9f5;border:1px solid rgba(24,23,21,0.12);">
-              <div class="flex-between">
-                <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.8125rem;font-weight:600;color:#181715;">
+              <div class="flex-between" style="gap:0.75rem;flex-wrap:wrap;align-items:center;">
+                <div style="display:flex;align-items:center;gap:0.5rem;min-width:0;flex:1;font-size:0.8125rem;font-weight:600;color:#181715;">
                   ${icon("layers", "icon-sm text-gold")}
-                  <span>${escapeHtml(lang === "ar" ? "ترتيب أقسام الصفحة الرئيسية" : lang === "fr" ? "Ordre des sections d'accueil" : "Home Page Section Order")}</span>
+                  <span style="min-width:0;overflow-wrap:anywhere;">${escapeHtml(lang === "ar" ? "ترتيب أقسام الصفحة الرئيسية" : lang === "fr" ? "Ordre des sections d'accueil" : "Home Page Section Order")}</span>
                 </div>
-                <button type="button" data-action="reset-home-sections" class="btn btn-outline" style="padding:0.3rem 0.65rem;">
+                <button type="button" data-action="reset-home-sections" class="btn btn-outline" style="padding:0.3rem 0.65rem;flex:0 0 auto;white-space:nowrap;">
                   ${icon("rotateCcw", "icon-sm")}
                   <span>${escapeHtml(adminText(lang, "الترتيب الافتراضي", "Default Order"))}</span>
                 </button>
@@ -6332,12 +6332,12 @@
                 ${secOrder
                   .map(
                     (sid, idx) => `
-                    <div class="flex-between" style="padding:0.45rem 0.75rem;border-radius:8px;background:#f3efe7;border:1px solid rgba(24,23,21,0.08);font-size:0.75rem;">
-                      <span style="display:flex;align-items:center;gap:0.5rem;">
-                        <span class="font-mono-tabular text-gold-hover">${String(idx + 1).padStart(2, "0")}</span>
-                        <span class="text-ink" style="font-weight:500;">${escapeHtml(HOME_SECTION_LABELS[sid]?.[lang] || sid)}</span>
+                    <div class="flex-between" style="display:flex;gap:0.65rem;flex-wrap:wrap;align-items:center;padding:0.55rem 0.75rem;border-radius:8px;background:#f3efe7;border:1px solid rgba(24,23,21,0.08);font-size:0.75rem;min-width:0;">
+                      <span style="display:flex;align-items:center;gap:0.5rem;flex:1 1 180px;min-width:0;">
+                        <span class="font-mono-tabular text-gold-hover" style="flex:0 0 auto;">${String(idx + 1).padStart(2, "0")}</span>
+                        <span class="text-ink" style="font-weight:500;min-width:0;overflow-wrap:anywhere;line-height:1.6;">${escapeHtml(HOME_SECTION_LABELS[sid]?.[lang] || sid)}</span>
                       </span>
-                      <span style="display:flex;align-items:center;gap:0.25rem;">
+                      <span style="display:flex;align-items:center;gap:0.3rem;flex:0 0 auto;margin-inline-start:auto;white-space:nowrap;">
                         <button type="button" data-action="move-home-section" data-idx="${idx}" data-dir="-1" ${idx === 0 ? "disabled" : ""} class="btn btn-outline" style="padding:0.2rem 0.45rem;">${icon("chevronUp", "icon-sm")}</button>
                         <button type="button" data-action="move-home-section" data-idx="${idx}" data-dir="1" ${idx === secOrder.length - 1 ? "disabled" : ""} class="btn btn-outline" style="padding:0.2rem 0.45rem;">${icon("chevronDown", "icon-sm")}</button>
                       </span>
