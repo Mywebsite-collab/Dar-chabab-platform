@@ -4149,8 +4149,8 @@
         modelPivot.position.y = oy;
         renderer.toneMappingExposure = exp;
         scene.background = new THREE.Color(BG_COLORS[cfg.bgTheme] || BG_COLORS.dark);
-        controls.autoRotate = Boolean(cfg.autoRotate) && model3dRuntime.hasModel;
-        controls.autoRotateSpeed = spd;
+        controls.autoRotate = model3dRuntime.hasModel;
+        controls.autoRotateSpeed = Math.max(0.5, spd);
 
         const sectionEl = document.getElementById("model-3d");
         if (sectionEl) {
@@ -4177,7 +4177,8 @@
 
       const resetCamera = () => {
         const dist = getFittedDistance();
-        const dir = new THREE.Vector3(3.8, 2.1, 4.4).normalize();
+        // Standard GLB front view: look straight toward the model's +Z face.
+        const dir = new THREE.Vector3(0, 0.04, 1).normalize();
         camera.position.copy(dir.multiplyScalar(dist));
         controls.target.set(0, 0, 0);
         controls.update();
@@ -5144,10 +5145,6 @@
               <button type="button" data-action="3d-zoom-out" class="btn" style="padding:0.42rem 0.7rem;font-size:0.75rem;background:#1f1d1a;color:#fbf9f5;border:1px solid rgba(251,249,245,0.15);">
                 ${icon("zoomOut", "icon-sm")}
                 <span>${escapeHtml(t.zoomOutBtn)}</span>
-              </button>
-              <button type="button" data-action="3d-toggle-rotate" class="btn" style="padding:0.42rem 0.75rem;font-size:0.75rem;background:${cfg.autoRotate ? "#fbf9f5" : "#1f1d1a"};color:${cfg.autoRotate ? "#111110" : "rgba(251,249,245,0.9)"};border:1px solid rgba(251,249,245,0.15);">
-                ${icon("rotateCcw", "icon-sm")}
-                <span>${escapeHtml(t.autoRotateLabel)}</span>
               </button>
               <button type="button" data-action="3d-reset-cam" class="btn" style="padding:0.42rem 0.75rem;font-size:0.75rem;background:#1f1d1a;color:rgba(251,249,245,0.9);border:1px solid rgba(251,249,245,0.15);">
                 ${icon("compass", "icon-sm")}
@@ -6491,7 +6488,6 @@
                   .join("")}
               </div>
               <div class="flex-row-wrap" style="gap:0.5rem;">
-                <button type="button" data-action="3d-toggle-rotate" class="btn-pill ${cfg.autoRotate ? "is-active" : ""}">${escapeHtml(mt.autoRotateLabel)}</button>
                 <button type="button" data-action="3d-toggle-anim" class="btn-pill ${cfg.playAnimations !== false ? "is-active" : ""}">${escapeHtml(mt.animLabel)}</button>
               </div>
             </div>
@@ -8135,15 +8131,6 @@
           updateSettings(next);
           if (state.activePage === "admin") renderShell({ preserve3D: true });
           else renderShell({ preserve3D: true });
-          break;
-        }
-        case "3d-toggle-rotate": {
-          const next = structuredClone(state.settings);
-          next.model3d = { ...(next.model3d || DEFAULT_SETTINGS.model3d), autoRotate: !next.model3d?.autoRotate };
-          updateSettings(next);
-          model3dRuntime.applyVisualSettings?.();
-          if (state.activePage === "admin") renderShell({ preserve3D: false });
-          else syncModel3DOverlayOnly();
           break;
         }
         case "3d-toggle-anim": {
