@@ -5493,7 +5493,7 @@
           </section>`,
 
         galleryHighlights: () => `
-          <section class="container-xl section-pad stack-xl reveal-section">
+          <section class="section-lazy-paint container-xl section-pad stack-xl reveal-section">
             <div>
               <div class="flex-between-end" style="margin-bottom:2.5rem;">
                 <div>
@@ -5529,7 +5529,7 @@
               <h2 class="font-display heading-lg text-ink" style="font-size:1.875rem;margin-bottom:2.5rem;"${veAttr({ kind: "ui", section: "sections", field: "highlightsHeading" })}>${escapeHtml(t.sections.highlightsHeading)}</h2>
               <article class="testimonial-card" style="max-width:760px;margin-inline:auto;overflow:hidden;padding:1rem;border-radius:20px;">
                 <a href="./memoire-memoire.pdf" download="مذكرة-المعتقلات-بلاد-الطواهرية.pdf" aria-label="${lang === "ar" ? "تحميل ملف PDF" : lang === "fr" ? "Télécharger le PDF" : "Download PDF"}" style="display:block;text-decoration:none;">
-                  <img src="./temoignage-memoire-thumbnail.jpg" alt="${lang === "ar" ? "صورة غلاف مذكرة المعتقلات: قصص وعذاب، معتقل بلاد الطواهرية نموذجًا" : lang === "fr" ? "Couverture du mémoire sur le camp de Tawahriya" : "Thesis cover: The detention camps, Tawahriya as a case study"}" loading="lazy" decoding="async" style="display:block;width:100%;height:clamp(220px,52vw,390px);max-height:390px;object-fit:contain;border-radius:14px;background:#e9e3d8;">
+                  <img src="./temoignage-memoire-thumbnail.jpg" alt="${lang === "ar" ? "صورة غلاف مذكرة المعتقلات: قصص وعذاب، معتقل بلاد الطواهرية نموذجًا" : lang === "fr" ? "Couverture du mémoire sur le camp de Tawahriya" : "Thesis cover: The detention camps, Tawahriya as a case study"}" loading="lazy" style="display:block;width:100%;max-height:390px;object-fit:cover;border-radius:14px;">
                 </a>
                 <div style="padding:1rem 0.25rem 0.25rem;text-align:center;">
                   <h3 class="font-display text-ink" style="font-size:1.25rem;line-height:1.7;margin:0 0 1rem;" dir="rtl">المعتقلات: قصص وعذاب — معتقل بلاد الطواهرية نموذجًا</h3>
@@ -5543,7 +5543,7 @@
           </section>`,
 
         gemini: () => `
-          <section class="container-xl section-pad-sm reveal-section" style="padding-top:1.5rem;">
+          <section class="section-lazy-paint container-xl section-pad-sm reveal-section" style="padding-top:1.5rem;">
             ${renderGeminiHubHtml()}
           </section>`
       };
