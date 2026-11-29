@@ -2689,6 +2689,11 @@
       rootStyle.setProperty("--color-ink-subtle", tc.subtle || "#8b857c");
       rootStyle.setProperty("--color-gold", tc.gold || "#b08d57");
       rootStyle.setProperty("--color-on-dark", tc.onDark || "#fbf9f5");
+      const globalFont = state?.settings?.globalFontFamily || "";
+      const selectedGlobalFont = VE_FONT_OPTIONS.some((font) => font.value === globalFont) ? globalFont : "";
+      rootStyle.setProperty("--font-body", selectedGlobalFont || '"Plus Jakarta Sans", "Cairo", system-ui, sans-serif');
+      rootStyle.setProperty("--font-arabic", selectedGlobalFont || '"Cairo", "Plus Jakarta Sans", system-ui, sans-serif');
+      rootStyle.setProperty("--font-display", selectedGlobalFont || '"Cormorant Garamond", "Cairo", Georgia, serif');
     }
 
     function getVeBreakpoint() {
@@ -7203,6 +7208,10 @@
               <option value="" ${!currentFont ? "selected" : ""}>${escapeHtml(lang === "ar" ? "الخط الافتراضي للموقع" : lang === "fr" ? "Police par défaut du site" : "Website default font")}</option>
               ${VE_FONT_OPTIONS.map((font) => `<option value="${escapeHtml(font.value)}" ${currentFont === font.value ? "selected" : ""}>${escapeHtml(font[lang] || font.en)}</option>`).join("")}
             </select>
+            <button type="button" data-action="ve-apply-font-global" data-ve-key="${escapeHtml(veKey)}" class="btn btn-outline" style="width:100%;margin-top:0.35rem;display:flex;align-items:center;justify-content:center;gap:0.45rem;transition:background .2s ease,color .2s ease,border-color .2s ease,transform .2s ease;">
+              ${icon("type", "icon-sm")}
+              <span>${escapeHtml(lang === "ar" ? "طبّق هذا الخط على الموقع بالكامل" : lang === "fr" ? "Appliquer cette police à tout le site" : "Apply this font to the entire website")}</span>
+            </button>
             <div style="padding:0.55rem 0.7rem;border-radius:8px;background:#fff;border:1px solid rgba(24,23,21,0.08);font-family:${escapeHtml(currentFont || "Cairo, sans-serif")};font-size:15px;" dir="${lang === "en" ? "ltr" : "rtl"}">${escapeHtml(lang === "ar" ? "دار الشباب ماسرى — فضاء للإبداع والتعلّم" : lang === "fr" ? "Maison de Jeunes de Masra — Culture et créativité" : "Maison de Jeunes de Masra — Culture and creativity")}</div>
           </div>
 
@@ -8680,6 +8689,45 @@
             const body = document.getElementById("ve-inspector-body");
             if (body && state.activeVeTarget) body.innerHTML = renderVeInspectorBody(state.activeVeTarget);
           }
+          break;
+        }
+        case "ve-apply-font-global": {
+          const veKey = actionEl.getAttribute("data-ve-key");
+          const fontSelect = document.querySelector(`[data-ve-font-select="${CSS.escape(veKey || "")}"]`);
+          const selectedFont = fontSelect?.value || "";
+          if (!selectedFont || !VE_FONT_OPTIONS.some((font) => font.value === selectedFont)) {
+            const original = actionEl.querySelector("span:last-child");
+            if (original) {
+              const previous = original.textContent;
+              original.textContent = state.language === "ar" ? "اختر خطًا أولًا" : state.language === "fr" ? "Choisissez une police" : "Choose a font first";
+              actionEl.style.background = "#fff1f0";
+              actionEl.style.color = "#9f2d24";
+              actionEl.style.borderColor = "#d9776a";
+              setTimeout(() => { original.textContent = previous; actionEl.style.background = ""; actionEl.style.color = ""; actionEl.style.borderColor = ""; }, 1800);
+            }
+            break;
+          }
+          const next = structuredClone(state.settings);
+          next.globalFontFamily = selectedFont;
+          if (next.elementStyles) {
+            Object.keys(next.elementStyles).forEach((key) => {
+              next.elementStyles[key] = { ...next.elementStyles[key], fontFamily: selectedFont };
+            });
+          }
+          updateSettings(next);
+          applyElementStyles();
+          const label = actionEl.querySelector("span:last-child");
+          if (label) {
+            const previous = label.textContent;
+            label.textContent = state.language === "ar" ? "تم تطبيق الخط على الموقع ✓" : state.language === "fr" ? "Police appliquée au site ✓" : "Font applied to the website ✓";
+            actionEl.style.background = "#166534";
+            actionEl.style.color = "#ffffff";
+            actionEl.style.borderColor = "#166534";
+            actionEl.style.transform = "scale(1.02)";
+            actionEl.style.boxShadow = "0 0 0 4px rgba(22,101,52,.16)";
+            setTimeout(() => { label.textContent = previous; actionEl.style.background = ""; actionEl.style.color = ""; actionEl.style.borderColor = ""; actionEl.style.transform = ""; actionEl.style.boxShadow = ""; }, 2400);
+          }
+          flashAdminSaved();
           break;
         }
         case "ve-reset-font": {
