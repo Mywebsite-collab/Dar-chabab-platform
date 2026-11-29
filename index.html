@@ -4455,7 +4455,6 @@
             if (inViewport) resumeIfActive();
             else {
               pauseLoop();
-              if (model3dRuntime.touchOrbitActive) model3dRuntime.setTouchOrbit(false);
             }
           }
         },
@@ -4476,7 +4475,6 @@
         disposed = true;
         inViewport = false;
         tabVisible = false;
-        model3dRuntime.setTouchOrbit = null;
         model3dRuntime.applyVisualSettings = null;
         model3dRuntime.loadCurrentModel = null;
         model3dRuntime.resetCamera = null;
@@ -5128,10 +5126,7 @@
           </div>
           <div class="model3d-dock">
             <div class="flex-row-wrap" style="gap:0.4rem;justify-content:center;">
-              <button type="button" data-action="3d-toggle-touch" class="btn" style="padding:0.42rem 0.75rem;font-size:0.75rem;background:${model3dRuntime.touchOrbitActive ? "#b08d57" : "#1f1d1a"};color:${model3dRuntime.touchOrbitActive ? "#111110" : "#fbf9f5"};border:1px solid ${model3dRuntime.touchOrbitActive ? "#d4b886" : "rgba(251,249,245,0.18)"};">
-                ${model3dRuntime.touchOrbitActive ? icon("lock", "icon-sm") : icon("hand", "icon-sm text-gold-light")}
-                <span>${escapeHtml(model3dRuntime.touchOrbitActive ? t.touchScroll : t.touchInteract)}</span>
-              </button>
+              
               <span dir="ltr" style="display:inline-flex;gap:0.4rem;">
                 <button type="button" data-action="3d-rot-left" class="btn" style="padding:0.42rem 0.7rem;font-size:0.75rem;background:#1f1d1a;color:#fbf9f5;border:1px solid rgba(251,249,245,0.15);">
                   ${icon("chevronLeft", "icon-sm")}
@@ -8224,13 +8219,7 @@
           model3dRuntime.dockCollapsed = !model3dRuntime.dockCollapsed;
           syncModel3DOverlayOnly();
           break;
-        case "3d-toggle-touch":
-          if (model3dRuntime.setTouchOrbit) model3dRuntime.setTouchOrbit(!model3dRuntime.touchOrbitActive);
-          else {
-            model3dRuntime.touchOrbitActive = !model3dRuntime.touchOrbitActive;
-            syncModel3DOverlayOnly();
-          }
-          break;
+
         case "open-activity":
           state.selectedActivityId = actionEl.getAttribute("data-id");
           navigateTo("activities");
