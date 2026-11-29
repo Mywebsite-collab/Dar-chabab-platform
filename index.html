@@ -4065,7 +4065,9 @@
       controls.enableDamping = !isSoftwareGl;
       controls.dampingFactor = 0.06;
       controls.enableRotate = true;
-      controls.enableZoom = true;
+      // Never let OrbitControls consume the mouse wheel: scrolling over the 3D frame must scroll the page.
+      // Dedicated zoom buttons still work through zoomBy().
+      controls.enableZoom = false;
       controls.enablePan = true;
       controls.minDistance = 0.8;
       controls.maxDistance = 18;
